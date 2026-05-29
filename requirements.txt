@@ -1,0 +1,10 @@
+fairlearn>=0.10.0
+mlflow>=2.10.0
+scikit-learn>=1.4.0
+pandas>=2.0.0
+numpy>=1.26.0
+pyyaml>=6.0
+aif360>=0.6.1
+BlackBoxAuditing>=0.1.54
+jupyter>=1.0.0
+nbformat>=5.9.0

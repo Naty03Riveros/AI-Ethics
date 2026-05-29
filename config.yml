@@ -1,0 +1,62 @@
+# ============================================================
+#  FairML Toolkit — Pipeline Configuration
+# ============================================================
+#
+#  This file defines a complete, reproducible fairness workflow.
+#  Adjust the settings below to change the data source,
+#  protected attribute, transformers, training method, and
+#  validation criteria.
+#
+# ------------------------------------------------------------
+
+# ── Experiment metadata ─────────────────────────────────────
+experiment:
+  name: "adult-income-fairness-pipeline"
+  description: "End-to-end fairness workflow on the UCI Adult Income dataset"
+  mlflow_tracking_uri: "mlruns"          # local directory or remote URI
+  random_state: 42
+
+# ── Data ────────────────────────────────────────────────────
+data:
+  source: "adult"                         # built-in: "adult" | path to CSV
+  target_column: "income"
+  sensitive_feature: "sex"
+  test_size: 0.25
+  # Optional CSV path (used only when source is not a built-in keyword)
+  # csv_path: "data/my_dataset.csv"
+
+# ── Step 1: Baseline Measurement ────────────────────────────
+#  No configuration needed — MeasurementModule audits the raw data
+#  automatically before any transformation.
+
+# ── Step 2a: Pre-processing transformer ─────────────────────
+transformer:
+  name: "DisparateImpactRemover"          # DisparateImpactRemover | Reweighing | LFRTransformer
+  params:
+    repair_level: 0.1                     # float in [0.0, 1.0]
+    # label_name is set automatically by the orchestrator
+
+# ── Step 2b: Fair training method ───────────────────────────
+trainer:
+  name: "ReductionsWrapper"              # ReductionsWrapper | GridSearchWrapper | VanillaClassifier
+  params:
+    base_estimator: "LogisticRegression" # LogisticRegression | RandomForest | GradientBoosting
+    constraint: "DemographicParity"      # DemographicParity | EqualizedOdds | ErrorRateParity
+    eps: 0.01
+    max_iter: 50
+    scale_features: true
+    # sensitive_feature_name is injected automatically by the orchestrator
+
+# ── Step 3: Final Validation ────────────────────────────────
+validation:
+  primary_metric: "demographic_parity_difference"  # metric to compare against threshold
+  threshold: 0.10                         # pass/fail cut-off (lower is fairer for *_difference metrics)
+
+# ── MLflow Logging ──────────────────────────────────────────
+mlflow:
+  log_model: true
+  log_config: true
+  extra_tags:
+    team: "FairML Consulting"
+    client: "Pilot Organization"
+    sprint: "4B"
